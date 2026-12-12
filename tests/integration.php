@@ -58,10 +58,11 @@ try {
     if (client($two, 200)['settings'] !== null) throw new RuntimeException('Broken isolation');
     $stored = client($one, 200);
     if ($stored['revision'] !== 1 || $stored['settings'] != $settings) throw new RuntimeException('Invalid round trip');
-    $next = ['revision' => 1, 'settings' => array_replace($settings, ['favorites' => [], 'folders' => []])];
+    $next = ['revision' => 1, 'settings' => array_replace($settings, ['favorites' => [], 'folders' => [], 'showStats' => true])];
     client($one, 200, $next);
     client($one, 409, $next);
-    foreach ([['order' => ['bad']], ['layout' => 'unknown'], ['unknown' => true], ['favorites' => [$uuid, $uuid]],
+    if (client($one, 200)['settings']['showStats'] !== true) throw new RuntimeException('Stats opt-in lost');
+    foreach ([['showStats' => 'yes'], ['order' => ['bad']], ['layout' => 'unknown'], ['unknown' => true], ['favorites' => [$uuid, $uuid]],
         ['folders' => [...$settings['folders'], ['id' => (string) Str::uuid(), 'name' => 'Other', 'members' => [$uuid]]]],
         ['folders' => [['id' => (string) Str::uuid(), 'name' => str_repeat('a', 49), 'members' => []]]]] as $invalid) {
         client($one, 422, ['revision' => 2, 'settings' => array_replace($settings, $invalid)]);

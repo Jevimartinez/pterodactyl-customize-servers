@@ -68,10 +68,11 @@ describe('Dashboard', () => {
     it('pins favorites, supports keyboard controls and restores the layout', async () => {
         const view = await mount();
         click('Favorite · Gamma');
-        click('Move down · Alpha');
+        fireEvent.keyDown(button('Drag to reorder or use ↑ and ↓ · Alpha'), { key: 'ArrowDown' });
         click('Grid');
         expect(names()).toEqual(['Gamma','Beta','Alpha','Delta']);
-        expect(button('Move down · Gamma').disabled).toBe(true);
+        fireEvent.keyDown(button('Drag to reorder or use ↑ and ↓ · Gamma'), { key: 'ArrowDown' });
+        expect(names()[0]).toBe('Gamma');
         await waitFor(() => expect(stored.settings?.layout).toBe('grid'));
         view.unmount();
         await mount();
@@ -81,16 +82,65 @@ describe('Dashboard', () => {
         expect(names()).toEqual(['Gamma']);
         click('List');
     });
-    it('reorders via the drag handle and retains navigation', async () => {
+    function pointer(target, type, x, pointerType = 'mouse') {
+        const event = new MouseEvent(type, { bubbles: true, clientX: x, clientY: 100, button: 0 });
+        Object.assign(event, { pointerType, pointerId: 1, isPrimary: true });
+        fireEvent(target, event);
+    }
+    function prepareDrag() {
+        const [source,,target] = screen.getAllByRole('article');
+        source.setPointerCapture = vi.fn();
+        source.hasPointerCapture = () => true;
+        source.releasePointerCapture = vi.fn();
+        screen.getAllByRole('article').forEach((el,i) => {
+            el.getBoundingClientRect = () => new DOMRect(i * 30, 80, 20, 50);
+        });
+        return {source, target};
+    }
+    it.each(['mouse','touch'])('reorders with %s and retains navigation', async type => {
         await mount();
-        const dataTransfer = { setData: vi.fn() };
-        fireEvent.dragStart(screen.getAllByTitle('Drag to reorder')[0], { dataTransfer });
-        const target = screen.getAllByRole('article')[2];
-        fireEvent.dragOver(target, { dataTransfer });
-        fireEvent.drop(target, { dataTransfer });
+        const {source,target} = prepareDrag();
+        pointer(source.querySelector(type === 'mouse' ? 'a' : '.csv-grip'), 'pointerdown', 5, type);
+        pointer(window, 'pointermove', 65, type);
+        expect(source.style.order).toBe('2');
+        expect(target.style.order).toBe('1');
+        expect(source.style.transform).toContain('translate');
+        expect(http.put).not.toHaveBeenCalled();
+        pointer(window, 'pointerup', 65, type);
+        expect(target.style.order).toBe('');
+        expect(http.put).toHaveBeenCalledTimes(1);
         expect(names()).toEqual(['Beta','Gamma','Alpha','Delta']);
         expect(screen.getByText('Alpha').closest('a').getAttribute('href')).toBe('/server/Alpha');
         expect(document.querySelector('a button')).toBeNull();
+    });
+    it('keeps taps, touch scrolling and cancelled drags from changing the order', async () => {
+        await mount();
+        const { source } = prepareDrag();
+        pointer(source.querySelector('a'), 'pointerdown', 5);
+        pointer(window, 'pointerup', 6);
+        pointer(source.querySelector('a'), 'pointerdown', 5, 'touch');
+        pointer(window, 'pointermove', 40, 'touch');
+        pointer(window, 'pointerup', 40, 'touch');
+        pointer(source, 'pointerdown', 5);
+        pointer(window, 'pointermove', 80);
+        fireEvent.keyDown(window, {key:'Escape'});
+        pointer(window, 'pointerup', 80);
+        expect(source.classList.contains('csv-dragging')).toBe(false);
+        expect(http.put).not.toHaveBeenCalled();
+    });
+    it('leaves old preferences intact and persists an explicit statistics opt-in', async () => {
+        stored = {revision: 1, settings: { ...defaults, layout:'grid', favorites:['Delta'] }};
+        const view = await mount();
+        expect(screen.queryByText('CPU')).toBeNull();
+        expect(screen.queryByText(/Reporting usage/)).toBeNull();
+        fireEvent.click(screen.getByLabelText('Show stats'));
+        await waitFor(() => expect(stored.settings.showStats).toBe(true));
+        view.unmount();
+        await mount();
+        expect(names()[0]).toBe('Delta');
+        expect(screen.getByText('45%')).toBeTruthy();
+        fireEvent.click(screen.getByLabelText('Show stats'));
+        expect(screen.queryByText('CPU')).toBeNull();
     });
     it('filters by status, search and suspended flag without contradictory settings', async () => {
         await mount();
@@ -101,6 +151,7 @@ describe('Dashboard', () => {
         expect(screen.getByLabelText('Hide suspended').checked).toBe(false);
         change('Status','running');
         expect(names()).toEqual(['Alpha']);
+        fireEvent.click(screen.getByLabelText('Show stats'));
         expect(screen.getByText('15%')).toBeTruthy();
         change('Search servers','GAMMA');
         expect(names()).toEqual([]);

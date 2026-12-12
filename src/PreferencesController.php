@@ -26,7 +26,8 @@ final class PreferencesController
         abort_if(strlen($request->getContent()) > 524288, 413);
         $data = $request->validate([
             'revision' => 'required|integer|min:0|max:4294967294',
-            'settings' => 'required|array:layout,hideSuspended,order,favorites,folders',
+            'settings' => 'required|array:layout,hideSuspended,showStats,order,favorites,folders',
+            'settings.showStats' => 'sometimes|boolean:strict',
             'settings.layout' => 'required|string|in:list,grid',
             'settings.hideSuspended' => 'required|boolean:strict',
             'settings.order' => 'present|array|list|max:4000',

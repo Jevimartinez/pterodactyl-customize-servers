@@ -4,6 +4,7 @@ import { Slot, View, type ViewProps } from '@pterodactyl/sdk/theme';
 import { assign, bytes, folderId, organize, reorder, statuses, statusOf, totals, type Settings, type Status } from './model';
 import { en, es } from './labels';
 import { usePreferences } from './preferences';
+import { useReorder } from './useReorder';
 import './style.css';
 
 type Props = ViewProps<'dashboard.serverList'>;
@@ -20,8 +21,7 @@ function Organizer({ model, Default, className, t }: Props & { t: typeof en }) {
     const [group, select] = useState('all');
     const [editor, edit] = useState<'add' | 'rename' | 'delete' | null>(null);
     const [name, rename] = useState('');
-    const [drag, start] = useState('');
-    const [over, hover] = useState('');
+    const [announcement, announce] = useState('');
     const { servers, pagination, actions } = model;
     const patch = (change: Partial<Settings>) => save({ ...prefs, ...change });
     const others = model.scope === 'others';
@@ -29,7 +29,8 @@ function Organizer({ model, Default, className, t }: Props & { t: typeof en }) {
     const duplicate = prefs.folders.some(f => f.name.toLowerCase() === name.trim().toLowerCase() &&
         (editor !== 'rename' || current?.id !== f.id));
     const { visible, folders, pinned } = organize(servers, prefs, group, status, query);
-    const stats = totals(visible);
+    const stats = prefs.showStats ? totals(visible) : null;
+    const begin = useReorder(move);
 
     function changeGroup(id: string) {
         select(id);
@@ -53,9 +54,11 @@ function Organizer({ model, Default, className, t }: Props & { t: typeof en }) {
     }
 
     function move(from: string, to: string) {
-        save(reorder(prefs, servers, visible, from, to));
-        start('');
-        hover('');
+        const next = reorder(prefs, servers, visible, from, to);
+        if (next === prefs) return;
+        const name = visible.find(item => item.uuid === from)?.name;
+        announce(name + ' · ' + (visible.findIndex(item => item.uuid === to) + 1) + ' / ' + visible.length);
+        save(next);
     }
 
     if (phase === 'failed') return <>
@@ -66,12 +69,12 @@ function Organizer({ model, Default, className, t }: Props & { t: typeof en }) {
 
     const groups = [{ id: 'all', name: t.all }, { id: 'favorites', name: t.favorites },
         { id: 'none', name: t.none }, ...prefs.folders];
-    const summaries = [
+    const summaries = stats ? [
         ['activity', t.running, stats.running + ' / ' + visible.length],
         ['cpu', 'CPU', stats.reported ? Number(stats.cpu.toFixed(1)) + '%' : '—'],
         ['memory-stick', 'RAM', stats.reported ? bytes(stats.memory) : '—'],
         ['hard-drive', t.disk, stats.reported ? bytes(stats.disk) : '—'],
-    ];
+    ] : [];
     return <div className={className}>
         <PageHeading title={t.title} actions={<div className="csv-actions">
             {model.canViewOthers && <Switch checked={others} label={others ? t.others : t.mine} controlPosition="end"
@@ -80,12 +83,13 @@ function Organizer({ model, Default, className, t }: Props & { t: typeof en }) {
         </div>} />
         <Slot name="dashboard.before" />
         <div className="csv-dashboard">
-            <dl className="csv-summary">{summaries.map(([icon, label, value]) =>
-                <div key={icon}><dt><NamedIcon name={icon} size={16} />{label}</dt><dd>{value}</dd></div>)}</dl>
+            <span className="csv-sr" aria-live="polite">{announcement}</span>
+            {stats && <dl className="csv-summary">{summaries.map(([icon, label, value]) =>
+                <div key={icon}><dt><NamedIcon name={icon} size={16} />{label}</dt><dd>{value}</dd></div>)}</dl>}
             <div className="csv-caption" role="status">
                 {pagination.totalPages > 1 && <span>{t.page} · {pagination.currentPage} / {pagination.totalPages}</span>}
-                <span>{t.reporting} · {stats.reported} / {visible.length}</span>
-                {phase === 'saving' && <span>{t.saving}</span>}
+                {stats && <span>{t.reporting} · {stats.reported} / {visible.length}</span>}
+                {phase === 'saving' && <span className="csv-sr">{t.saving}</span>}
                 {phase === 'unsaved' && <span className="csv-tools">{t.unsaved}<button onClick={flush}>{t.retry}</button></span>}
                 {phase === 'conflict' && <span className="csv-tools">{t.conflict}
                     <button onClick={() => { changeGroup('all'); reload(); }}>{t.reload}</button></span>}
@@ -102,6 +106,8 @@ function Organizer({ model, Default, className, t }: Props & { t: typeof en }) {
                         if (status === 'suspended') filter('any');
                         patch({ hideSuspended: e.target.checked });
                     }} />{t.hide}</label>
+                    <label><input type="checkbox" checked={!!prefs.showStats}
+                        onChange={e => patch({ showStats: e.target.checked })} />{t.stats}</label>
                     <div className="csv-actions">{(['list', 'grid'] as const).map(layout =>
                         <button key={layout} title={t[layout]} aria-label={t[layout]} aria-pressed={prefs.layout === layout}
                             onClick={() => patch({ layout })}><NamedIcon name={layout === 'grid' ? 'layout-grid' : 'list'} size={17} /></button>)}</div>
@@ -134,10 +140,18 @@ function Organizer({ model, Default, className, t }: Props & { t: typeof en }) {
                         const before = visible[i-1]?.uuid;
                         const after = visible[i+1]?.uuid;
                         const state = statusOf(item);
-                        return <article key={id} className={over === id ? 'csv-target' : ''}
-                            onDragOver={e => { if (drag && sameTier(drag)) { e.preventDefault(); hover(id); } }}
-                            onDrop={e => { if (drag) { e.preventDefault(); move(drag, id); } }}>
-                            <ListRow className="csv-link" destination={{ to: '/server/$id', params: { id: item.identifier } }}
+                        return <article key={id} data-csv-id={id} data-pinned={favorite}
+                            onPointerDown={phase !== 'conflict' ? begin : undefined}
+                            onDragStart={e => e.preventDefault()}>
+                            <button type="button" className="csv-grip" title={t.drag}
+                                aria-label={t.drag + ' · ' + item.name} aria-keyshortcuts="ArrowUp ArrowDown"
+                                onKeyDown={e => {
+                                    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                                    e.preventDefault();
+                                    const to = e.key === 'ArrowUp' ? before : after;
+                                    if (sameTier(to)) move(id, to);
+                                }}><NamedIcon name="grip-vertical" size={21} /></button>
+                            <ListRow draggable={false} className="csv-link" destination={{ to: '/server/$id', params: { id: item.identifier } }}
                                 aria-label={item.name} status={state === 'running' ? 'success' :
                                     ['starting', 'stopping', 'loading'].includes(state) ? 'warning' : 'danger'}>
                                 <Slot name="dashboard.serverRow.before" data={server} />
@@ -146,15 +160,6 @@ function Organizer({ model, Default, className, t }: Props & { t: typeof en }) {
                                 <Slot name="dashboard.serverRow.after" data={server} />
                             </ListRow>
                             <div className="csv-tools csv-row">
-                                <span draggable title={t.drag} className="csv-grip" onDragStart={e => {
-                                    e.dataTransfer.effectAllowed = 'move';
-                                    e.dataTransfer.setData('text/plain', item.identifier);
-                                    start(id);
-                                }} onDragEnd={() => { start(''); hover(''); }}><NamedIcon name="grip-vertical" size={16} /></span>
-                                <button aria-label={t.up + ' · ' + item.name} title={t.up} disabled={!sameTier(before)}
-                                    onClick={() => move(id, before)}><NamedIcon name="chevron-up" size={16} /></button>
-                                <button aria-label={t.down + ' · ' + item.name} title={t.down} disabled={!sameTier(after)}
-                                    onClick={() => move(id, after)}><NamedIcon name="chevron-down" size={16} /></button>
                                 <button aria-label={t.pin + ' · ' + item.name} title={t.pin} aria-pressed={favorite}
                                     onClick={() => patch({ favorites: favorite ? prefs.favorites.filter(x => x !== id) : [...prefs.favorites, id] })}>
                                     <NamedIcon name="star" size={16} fill={favorite ? 'currentColor' : 'none'} /></button>

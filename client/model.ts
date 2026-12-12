@@ -4,6 +4,7 @@ export type Folder = { id: string; name: string; members: string[] };
 export type Settings = {
     layout: 'list' | 'grid';
     hideSuspended: boolean;
+    showStats?: boolean;
     order: string[];
     favorites: string[];
     folders: Folder[];

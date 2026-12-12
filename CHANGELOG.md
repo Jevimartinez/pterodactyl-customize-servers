@@ -1,3 +1,10 @@
+# Customize Servers 1.1.0
+
+- Drag a card directly with your mouse or use the left grip on touch screens. Nearby cards slide aside and a dashed outline previews the drop. Press Escape to cancel.
+- Focus the grip and use ↑ or ↓ to reorder with the keyboard. The old arrow buttons have been removed.
+- Resource totals are now optional. **Show stats** starts off, including for users upgrading from 1.0.0. The setting is saved per account.
+- Existing folders, favorites and order are retained. No new database migration is needed. See the [installation and upgrade guide](https://github.com/Jevimartinez/pterodactyl-customize-servers#installation).
+
 # Customize Servers 1.0.0
 
 First release for Pterodactyl Panel 2.0.

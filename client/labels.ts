@@ -1,0 +1,26 @@
+export const en = {
+    title: 'Servers', others: "Showing others’ servers", mine: 'Showing your servers', create: 'New server',
+    all: 'All', favorites: 'Favorites', none: 'Unfiled', folder: 'Folder', add: 'New folder', edit: 'Rename',
+    remove: 'Delete folder', confirm: 'Delete this folder? Its servers will become unfiled.', cancel: 'Cancel',
+    save: 'Save', name: 'Folder name', duplicate: 'Choose a unique name.', hide: 'Hide suspended',
+    any: 'All statuses', running: 'Running', offline: 'Offline', suspended: 'Suspended', starting: 'Starting',
+    stopping: 'Stopping', loading: 'Loading', unavailable: 'Unavailable', search: 'Search servers',
+    list: 'List', grid: 'Grid', drag: 'Drag to reorder', up: 'Move up', down: 'Move down', pin: 'Favorite',
+    empty: 'No matching servers', clear: 'Clear filters', page: 'Current page', disk: 'Disk',
+    reporting: 'Reporting usage', saving: 'Saving…', unsaved: 'Changes not saved.', retry: 'Retry',
+    failed: 'Could not load preferences.', conflict: 'Preferences changed elsewhere.',
+    reload: 'Discard local changes and reload', status: 'Status',
+};
+export const es: typeof en = {
+    title: 'Servidores', others: 'Viendo servidores de otros', mine: 'Viendo tus servidores', create: 'Nuevo servidor',
+    all: 'Todos', favorites: 'Favoritos', none: 'Sin carpeta', folder: 'Carpeta', add: 'Nueva carpeta', edit: 'Renombrar',
+    remove: 'Borrar carpeta', confirm: '¿Borrar la carpeta? Sus servidores quedarán sin carpeta.', cancel: 'Cancelar',
+    save: 'Guardar', name: 'Nombre de carpeta', duplicate: 'Elige un nombre único.', hide: 'Ocultar suspendidos',
+    any: 'Todos los estados', running: 'En línea', offline: 'Apagado', suspended: 'Suspendido', starting: 'Iniciando',
+    stopping: 'Deteniéndose', loading: 'Cargando', unavailable: 'No disponible', search: 'Buscar servidores',
+    list: 'Lista', grid: 'Cuadrícula', drag: 'Arrastrar para ordenar', up: 'Subir', down: 'Bajar', pin: 'Favorito',
+    empty: 'No hay servidores que coincidan', clear: 'Limpiar filtros', page: 'Página actual', disk: 'Disco',
+    reporting: 'Con datos de uso', saving: 'Guardando…', unsaved: 'Cambios sin guardar.', retry: 'Reintentar',
+    failed: 'No se pudieron cargar las preferencias.', conflict: 'Las preferencias cambiaron en otro dispositivo.',
+    reload: 'Descartar cambios locales y recargar', status: 'Estado',
+};

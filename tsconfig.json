@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext", "moduleResolution": "Bundler",
+    "jsx": "react-jsx", "strict": true, "skipLibCheck": true,
+    "noEmit": true, "noUnusedLocals": true, "noUnusedParameters": true,
+    "paths": {
+      "@pterodactyl/sdk": ["./.sdk/packages/sdk/types/index.d.ts"],
+      "@pterodactyl/sdk/theme": ["./.sdk/packages/sdk/types/theme.d.ts"]
+    }
+  },
+  "include": ["client", "tests/*.tsx"]
+}

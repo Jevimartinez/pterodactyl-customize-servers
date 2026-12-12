@@ -1,0 +1,25 @@
+{
+  "id": "customize-servers",
+  "name": "Customize Servers",
+  "icon": "folder-heart",
+  "version": "1.0.0",
+  "author": "Jevimartinez",
+  "description": "Organize your dashboard with favorites, folders, drag and drop, status filters and live resource totals.",
+  "requires": {
+    "panel": "^2.0.0",
+    "sdk": "^2.0.0",
+    "php": "^8.3"
+  },
+  "provider": "CustomizeServers\\Provider",
+  "autoload": {
+    "CustomizeServers\\": "src/"
+  },
+  "ui": {
+    "entry": "dist/client.js",
+    "mode": "native",
+    "prefix": "csv",
+    "views": [
+      "dashboard.serverList"
+    ]
+  }
+}

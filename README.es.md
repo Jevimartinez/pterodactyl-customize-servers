@@ -1,0 +1,30 @@
+# Customize Servers
+
+Organiza tus servidores en Pterodactyl 2.0. Cada usuario conserva sus preferencias al cambiar de navegador o dispositivo.
+
+## Instalación
+
+Probado con Panel 2.0.0 y PHP 8.3. No es compatible con Pterodactyl 1.x. Haz una copia de la base de datos y prueba primero en un entorno aislado, especialmente si otro complemento modifica `dashboard.serverList`.
+
+1. Descarga el archivo `.pteroext` y su `.sha256` de la [misma versión](https://github.com/Jevimartinez/pterodactyl-customize-servers/releases). Revisa el código antes de instalarlo. El complemento ejecuta PHP con los permisos del panel.
+2. Verifica la suma desde la carpeta de descarga con `sha256sum -c customize-servers-1.0.0.pteroext.sha256`.
+3. Desde la raíz del panel, con el usuario habitual de mantenimiento, ajusta la ruta y ejecuta estos comandos.
+
+```sh
+php artisan p:extension:install /ruta/customize-servers-1.0.0.pteroext --enable
+php artisan p:extension:doctor extensions/customize-servers
+```
+
+Recarga el panel, marca un favorito y comprueba que sigue marcado al volver a entrar. Para desactivar la extensión y recuperar la vista anterior usa `php artisan p:extension:disable customize-servers`. Las preferencias se conservan.
+
+## Uso
+
+- Arrastra por el asa o utiliza las flechas. Los favoritos aparecen arriba y se ordenan entre sí. Las filas ocultas conservan su posición.
+- Crea una carpeta y asígnala desde cada servidor. Para cambiarle el nombre o eliminarla, selecciónala primero. Al borrarla, los servidores quedan sin carpeta.
+- Busca por nombre, dirección, descripción o identificador. Puedes ocultar suspendidos o elegir un estado. Seleccionar «Suspendido» desactiva la ocultación.
+- Cambia entre lista y cuadrícula. La extensión guarda la vista, el orden, la ocultación, las carpetas y los favoritos. Los filtros de búsqueda, estado y carpeta son temporales.
+- Los totales reflejan los servidores visibles con datos disponibles. La CPU suma porcentajes de un núcleo y puede superar el 100 %.
+
+Los filtros, la ordenación y las estadísticas se aplican a la página actual dentro de la vista propia o de otros usuarios. Cada cuenta puede crear 64 carpetas y organizar hasta 4.000 identificadores por colección. Si dos dispositivos guardan a la vez, se avisa del conflicto antes de descartar los cambios locales.
+
+Para probar la interfaz con datos ficticios o compilar el paquete consulta la [guía de desarrollo](README.md#local-development).

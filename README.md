@@ -1,64 +1,133 @@
-# Customize Servers
+<h1 align="center">Customize Servers</h1>
 
-A personal server organizer for the Pterodactyl 2.0 dashboard. Each account gets its own arrangement across browsers and devices. English and Spanish controls follow the panel language.
+<p align="center">
+  Drag servers into order, pin favorites and group them into folders.<br>
+  Each user gets their own Pterodactyl dashboard, synced across devices.
+</p>
 
-[Guía en español](README.es.md) · [Releases](https://github.com/Jevimartinez/pterodactyl-customize-servers/releases) · [Change log](CHANGELOG.md)
+<p align="center">
+  <a href="https://github.com/Jevimartinez/pterodactyl-customize-servers/releases"><strong>Download</strong></a> ·
+  <a href="#installation">Install</a> ·
+  <a href="#using-the-dashboard">How to use</a> ·
+  <a href="#troubleshooting">Troubleshooting</a> ·
+  <a href="README.es.md">Español</a>
+</p>
 
-## On the dashboard
-
-![List with a full-height drag handle on each server and the summary turned off](docs/list.jpg)
-
-- Drag a card with your mouse. On a touch screen use the full-height grip on the left. The card follows the pointer while the others slide aside. A dashed outline previews its new position. Release to save or press Escape to cancel. With a keyboard, focus the grip and press ↑ or ↓. Hidden rows keep their positions.
-- Star favorites to pin them above the rest. Reordering works within each section.
-- Create, rename and filter folders. Assign a server from its row. Deleting a folder returns its members to **Unfiled**.
-- Hide suspended servers, filter by power or availability, and search by name, address, description or identifier. Selecting **Suspended** clears the hide switch.
-- Switch between list and grid. The native server links, dashboard slots, admin scope switch and pagination remain available.
-- Enable **Show stats** for running counts, CPU, RAM and disk totals. The summary starts hidden and each user can turn it on independently. The reporting count excludes missing samples. CPU is summed in percent of one core and can exceed 100%.
-
-![Grid with optional statistics enabled and suspended servers hidden](docs/grid.jpg)
-
-Both screenshots use the bundled demo with fictional servers. Your panel theme supplies the actual server cards.
-
-The extension uses the current page and scope supplied by Pterodactyl. Filters, totals, pins and reordering apply within that page. It does not retrieve other pages or poll Wings separately. Search, status and the selected folder reset when the dashboard remounts. The account retains the layout, hide switch, order, favorites and folder assignments.
+![List view with a drag handle, favorite star and folder selector on each server](docs/list.jpg)
 
 ## Installation
 
-Tested with Pterodactyl Panel **2.0.0**, SDK 2.0 and PHP 8.3. The manifest targets compatible 2.x versions. Panel 1.x is unsupported. Check for other extensions overriding `dashboard.serverList` and test with your theme on a staging copy first.
+**For panel administrators** · Tested on Pterodactyl Panel **2.0.0** with PHP **8.3**. The package targets Panel and SDK 2.x and PHP 8.3 through 8.x. Panel 1.x is unsupported. The release includes the compiled interface. You can install it from the browser without SSH, Node.js or a Wings update.
 
-1. Back up the panel database. Download both files from the same GitHub release. Compare the archive's SHA-256 with the checksum and review the source before installation. Extensions run PHP in the panel process.
-2. Run the following in the download directory and then from the panel root, as the normal panel maintenance user. Replace the example archive path.
+Before installing, back up your panel database and review the package. Extensions execute code with the panel's privileges. If you use a custom theme or another extension that changes the server list, try it on a staging panel first.
+
+### From the admin area
+
+1. Open [GitHub Releases](https://github.com/Jevimartinez/pterodactyl-customize-servers/releases) and expand **Assets** for **v1.1.0**.
+2. Download **`customize-servers-1.1.0.pteroext`** and the matching `.sha256` file. [Verify the download](#verify-the-download) and keep the installer intact. GitHub's **Source code** archives contain the development project.
+3. In Pterodactyl, open **Admin → Extensions → Install**. Select the `.pteroext` file, check **Enable after install** and click **Install**.
+4. Confirm **Customize Servers** is enabled. Reload **Servers**, star a server and refresh the page. The star should persist. Click it again to undo the test.
+
+### Verify the download
+
+<details>
+<summary>Linux and Windows commands</summary>
+
+Run one of the following from the folder containing both files. Stop if the checksum differs.
+
+**Linux**
 
 ```sh
 sha256sum -c customize-servers-1.1.0.pteroext.sha256
-# From the panel root
-php artisan p:extension:install /path/to/customize-servers-1.1.0.pteroext --enable
-php artisan p:extension:doctor extensions/customize-servers
 ```
 
-3. Reload the dashboard. Star a server, refresh and check that the choice persists. Check a second account separately.
+**Windows PowerShell**
 
-For upgrades, back up the previous archive and database, then install the verified new archive with `--replace --enable`. To restore the underlying dashboard, run `php artisan p:extension:disable customize-servers` and reload. Disabling keeps preferences. Re-enable with `php artisan p:extension:enable customize-servers`.
+```powershell
+$file = 'customize-servers-1.1.0.pteroext'
+$expected = ((Get-Content -Raw "$file.sha256") -split '\s+')[0]
+if ((Get-FileHash $file -Algorithm SHA256).Hash -ne $expected) { throw 'Checksum mismatch' }
+'Checksum OK'
+```
 
-## Data and access
+</details>
 
-The authenticated client API at `/api/client/extensions/customize-servers/preferences` accepts GET and PUT. The panel session determines the account. The extension stores one row per user in `ext_customize_servers_preferences` with server UUIDs, folder IDs and names, display choices and a revision. Deleting the account cascades to its preferences. An old revision returns HTTP 409. Reloading after a conflict discards local changes. If loading fails the standard dashboard remains available.
+### Install from the command line
 
-Only servers supplied by the panel appear. Saved IDs can outlive access to a server and do not grant access. The extension sends no telemetry and makes no power, permission or server configuration changes. Limits are 64 folders with names of up to 48 characters, 4,000 IDs per collection and a 512 KiB request body. Each server can have one folder and a favorite flag.
+<details>
+<summary>Artisan installation and checks</summary>
 
-## Local development
-
-Use Node.js 22.12+ (tested with Node 24), npm and tar. The SDK helper checks the SHA-256 of the official 2.0.0 release and extracts only its SDK. To use an existing archive, substitute `node scripts/sdk.mjs /path/to/panel.tar.gz` for the SDK step.
+Copy the verified installer to the panel host. Run these commands as the account that manages panel extensions and has write access to the extension and asset directories. Adjust both example paths. Use a local file path for a GitHub download. The panel's URL installer expects a signed install link.
 
 ```sh
-npm ci --ignore-scripts
-npm run sdk
-npm test
-npm run pack
-npm run demo
+cd /var/www/pterodactyl
+php artisan p:extension:install /path/to/customize-servers-1.1.0.pteroext --enable
+php artisan p:extension:doctor extensions/customize-servers
+php artisan p:extension:list
 ```
 
-Open `/demo/` or `/demo/?es` on the local Vite address. This preview uses synthetic servers and stand-ins for panel components. Refresh to reset it. The installable archive and checksum go to `release/`. The archive contains only runtime files.
+Look for `customize-servers`, version `1.1.0` and status `enabled`. Reload the dashboard.
 
-For backend integration, use an isolated panel with `APP_ENV=testing`, a disposable database whose name contains `fixture` and the extension installed and enabled. From the panel root run `php /path/to/tests/integration.php`. It exercises real HTTP middleware with temporary accounts inside a rolled-back transaction. Never run this test against a live panel.
+</details>
 
-Independent community extension. No affiliation with the Pterodactyl project.
+## Using the dashboard
+
+| Goal | Action |
+| --- | --- |
+| Move a server | Drag its card with the mouse. On touch screens, drag the grip on the left. The other cards move aside to preview the drop. Release to save or press Esc to cancel. |
+| Use the keyboard | Tab to the grip and press ↑ or ↓. |
+| Pin a favorite | Select the star. Favorites stay above other servers. Reorder within either group. |
+| Organize by folder | Choose **New folder**, give it a name, then assign servers from their rows. Select the folder to rename or delete it. Deleting a folder moves its servers to **Unfiled**. |
+| Find a server | Search by name, address, description or identifier. Combine a folder with a status filter. Selecting **Suspended** clears **Hide suspended**. |
+| Change the view | Switch between list and grid. Turn on **Show stats** for running counts and CPU, memory and disk totals. It starts off. |
+
+![Grid with optional statistics enabled and suspended servers hidden](docs/grid.jpg)
+
+*Both screenshots use the demo with fictional servers. Your theme supplies the server cards.*
+
+**On a paginated dashboard**, the panel provides one page at a time. Ordering, favorites, filters and totals apply to that page and the current admin scope. Reordering filtered results keeps hidden entries in place. Totals include visible servers reporting usage. CPU can exceed 100% because each core counts as 100%.
+
+**Saved per account** · Order, favorites, folders, layout, suspended visibility and the stats switch. Search, status and folder filters reset when you reopen the dashboard. The controls follow the panel account language, with Spanish and English available.
+
+## Update or disable
+
+- **Update** · Back up the database and keep the current installer. Upload the new package through **Admin → Extensions → Install**. Check the ID and versions before clicking **Replace customize-servers**. Reload the dashboard. Version 1.1.0 keeps 1.0.0 preferences and adds no migration.
+- **Restore the previous view** · Disable Customize Servers in **Admin → Extensions** and reload. Preferences remain available if you re-enable it.
+- **Remove** · Use **Remove** in the same section to delete the extension files. Pterodactyl retains the preferences table. See [Pterodactyl's extension guide](https://docs.pterodactyl.io/v2/extensions) for lifecycle and backup details.
+
+<details>
+<summary>Artisan alternatives</summary>
+
+Run individual commands from the panel root. For an update, substitute the verified new file. The interactive installer asks before replacing an existing copy.
+
+```sh
+# Update
+php artisan p:extension:install /path/to/customize-servers-1.1.0.pteroext
+```
+
+```sh
+# Disable
+php artisan p:extension:disable customize-servers
+```
+
+```sh
+# Re-enable
+php artisan p:extension:enable customize-servers
+```
+
+</details>
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| The installer rejects the file | Choose the release asset ending in `.pteroext`. Verify its checksum and confirm the panel version. |
+| The original dashboard still appears | Check that the extension is enabled, reload the page and run the doctor command above. Another enabled extension may already own `dashboard.serverList`. |
+| A card will not move above another | Check whether one is a favorite. Both cards must be on the same page and in the same favorite group. |
+| Preferences changed elsewhere | Another device saved first. Reloading discards unsaved local edits. For a connection error, use **Retry**. |
+
+[Report a problem](https://github.com/Jevimartinez/pterodactyl-customize-servers/issues) with your panel, PHP and extension versions, theme, browser and steps to reproduce it. Redact server details, credentials and personal information.
+
+[Data and access](docs/development.md#data-and-access) · [Build, test and run the demo](docs/development.md) · [Change log](CHANGELOG.md)
+
+Independent community extension for Pterodactyl.

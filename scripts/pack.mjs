@@ -4,7 +4,7 @@ import { zipSync } from 'fflate';
 
 const manifest = JSON.parse(readFileSync('extension.json'));
 if (manifest.version !== JSON.parse(readFileSync('package.json')).version) throw new Error('Version mismatch');
-const paths = ['extension.json', 'routes/client.php', 'src/PreferencesController.php', 'src/Provider.php',
+const paths = ['LICENSE', 'extension.json', 'routes/client.php', 'src/PreferencesController.php', 'src/Provider.php',
     ...readdirSync('database/migrations').filter(x => x.endsWith('.php')).map(x => 'database/migrations/' + x),
     ...readdirSync('dist', { recursive: true }).map(x => 'dist/' + x.replaceAll('\\', '/')).filter(x => /\.(css|js)$/.test(x))];
 if (!paths.includes(manifest.ui.entry)) throw new Error('Missing client bundle');

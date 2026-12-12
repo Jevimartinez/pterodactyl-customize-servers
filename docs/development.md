@@ -20,6 +20,6 @@ npm run pack
 npm run demo
 ```
 
-Open `/demo/` or `/demo/?es` on the local Vite address. This preview uses synthetic servers and stand-ins for panel components. Refresh to reset it. The installable archive and checksum go to `release/`. The archive contains only runtime files.
+Open `/demo/` or `/demo/?es` on the local Vite address. This preview uses synthetic servers and stand-ins for panel components. Refresh to reset it. The installable archive and checksum go to `release/`. The archive contains the runtime files and the [MIT license](../LICENSE).
 
 For backend integration, use an isolated panel with `APP_ENV=testing`, a disposable database whose name contains `fixture` and the extension installed and enabled. From the panel root run `php /path/to/tests/integration.php`. It exercises real HTTP middleware with temporary accounts inside a rolled-back transaction. Never run this test against a live panel.

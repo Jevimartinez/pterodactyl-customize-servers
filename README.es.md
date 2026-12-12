@@ -6,8 +6,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Jevimartinez/pterodactyl-customize-servers/releases"><strong>Descargar</strong></a> ·
-  <a href="#instalación">Instalación</a> ·
+  <a href="https://github.com/Jevimartinez/pterodactyl-customize-servers/releases/download/v1.1.0/customize-servers-1.1.0.pteroext"><img src="docs/descargar.svg" width="270" height="46" alt="Descargar Customize Servers 1.1.0 para Pterodactyl Panel 2.0"></a>
+</p>
+
+<p align="center">
+  <a href="#instalación"><strong>Guía de instalación</strong></a> ·
+  <a href="https://github.com/Jevimartinez/pterodactyl-customize-servers/releases/download/v1.1.0/customize-servers-1.1.0.pteroext.sha256">SHA-256</a> ·
+  <a href="LICENSE">Licencia MIT</a> ·
   <a href="#uso">Uso</a> ·
   <a href="#solución-de-problemas">Solución de problemas</a> ·
   <a href="README.md">English</a>

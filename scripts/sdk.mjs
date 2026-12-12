@@ -15,4 +15,4 @@ const digest = createHash('sha256').update(readFileSync(archive)).digest('hex');
 if (digest !== '54f265d39621602fd1135ce0498e173b4546102ec255b875102d6455c956c175') {
     throw new Error('Unexpected Pterodactyl 2.0.0 archive checksum');
 }
-execFileSync('tar', ['-xzf', archive, '-C', '.sdk', './packages/sdk'], { stdio: 'inherit' });
+execFileSync('tar', ['-xzf', archive, '-C', '.sdk', 'packages/sdk'], { stdio: 'inherit' });
